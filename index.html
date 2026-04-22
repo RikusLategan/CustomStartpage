@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DEEP Search Hub</title>
+    <!-- Importing Google Fonts for Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-bg: #0f172a;
+            --secondary-bg: rgba(30, 41, 59, 0.7);
+            --accent-color: #3b82f6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --card-bg: rgba(30, 41, 59, 0.5);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary-bg);
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            height: 100vh;
+            color: var(--text-main);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links { display: flex; gap: 1rem; }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover { background: rgba(255,255,255,0.05); color: var(--text-main); }
+        .nav-btn.active { background: var(--accent-color); color: white; border-color: var(--accent-color); }
+
+        /* Page Management */
+        .page-container {
+            flex: 1;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            overflow-y: auto;
+            animation: fadeIn 0.4s ease;
+        }
+        .page-container.active-page { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .container { width: 100%; max-width: 800px; padding: 2rem; text-align: center; }
+
+        /* Logo Area */
+        .logo-area { margin-bottom: 2rem; }
+        .logo-area h1 {
+            font-size: 3rem; font-weight: 600; letter-spacing: -1px;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .logo-area p { color: var(--text-muted); margin-top: 0.5rem; }
+
+        /* Search Bar */
+        .search-wrapper {
+            position: relative;
+            background: var(--secondary-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 0.5rem;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+        .search-wrapper:focus-within {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+        }
+
+        .engine-select {
+            background: transparent; border: none; color: var(--text-main);
+            font-family: inherit; font-weight: 600; cursor: pointer;
+            padding: 0.8rem 1rem; border-right: 1px solid var(--glass-border);
+            outline: none; appearance: none; min-width: 120px; text-align: left;
+        }
+        .engine-select option { background-color: var(--secondary-bg); color: var(--text-main); }
+
+        .search-input {
+            flex-grow: 1; background: transparent; border: none;
+            padding: 0.8rem 1rem; font-size: 1.1rem; color: var(--text-main); outline: none;
+        }
+        .search-input::placeholder { color: var(--text-muted); }
+
+        .search-btn {
+            background: var(--accent-color); border: none; border-radius: 12px;
+            width: 45px; height: 45px; display: flex; align-items: center;
+            justify-content: center; cursor: pointer; color: white; transition: transform 0.2s;
+        }
+        .search-btn:hover { transform: scale(1.05); background: #2563eb; }
+
+        /* Shortcuts */
+        .shortcuts { margin-top: 2rem; display: flex; justify-content: center; gap: 1.5rem; }
+        .shortcut-item {
+            display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+            cursor: pointer; opacity: 0.7; transition: opacity 0.2s;
+            text-decoration: none; color: var(--text-muted);
+        }
+        .shortcut-item:hover { opacity: 1; color: var(--text-main); }
+        .icon-circle {
+            width: 48px; height: 48px; background: rgba(255,255,255,0.05);
+            border-radius: 12px; display: flex; align-items: center;
+            justify-content: center; font-size: 1.2rem; border: 1px solid var(--glass-border);
+        }
+        .shortcut-label { font-size: 0.8rem; font-weight: 500; }
+
+        /* Settings View */
+        .settings-container { text-align: left; max-width: 600px; }
+        .settings-container h2 {
+            font-size: 2rem; margin-bottom: 0.5rem;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .subtitle { color: var(--text-muted); margin-bottom: 2rem; }
+
+        .settings-card {
+            background: var(--card-bg); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 1.5rem;
+            display: flex; flex-direction: column; gap: 1.5rem;
+        }
+
+        .setting-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-bottom: 1.5rem; border-bottom: 1px solid var(--glass-border);
+        }
+        .setting-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .setting-info h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.3rem; }
+        .setting-info p { font-size: 0.9rem; color: var(--text-muted); }
+
+        .settings-input {
+            background: var(--primary-bg); border: 1px solid var(--glass-border);
+            color: var(--text-main); padding: 0.5rem 1rem;
+            border-radius: 8px; outline: none; cursor: pointer;
+        }
+
+        /* Toggle Switch */
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #334155; transition: .4s; border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 20px; width: 20px;
+            left: 3px; bottom: 3px; background-color: white;
+            transition: .4s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--accent-color); }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        .save-btn {
+            margin-top: 2rem; width: 100%; padding: 1rem;
+            background: var(--accent-color); border: none; border-radius: 12px;
+            color: white; font-weight: 600; font-size: 1rem;
+            cursor: pointer; transition: background 0.3s;
+        }
+        .save-btn:hover { background: #2563eb; }
+
+        .save-message {
+            text-align: center; color: #4ade80; margin-top: 1rem;
+            opacity: 0; transition: opacity 0.5s; font-weight: 600;
+        }
+        .save-message.show { opacity: 1; }
+
+        footer {
+            position: absolute; bottom: 20px; font-size: 0.8rem;
+            color: var(--text-muted); width: 100%; text-align: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .search-wrapper { flex-direction: column; padding: 1rem; gap: 10px; }
+            .engine-select {
+                border-right: none; border-bottom: 1px solid var(--glass-border);
+                width: 100%; text-align: center;
+            }
+            .search-input { width: 100%; text-align: center; }
+            .search-btn { width: 100%; height: 50px; }
+            .setting-row { flex-direction: column; align-items: flex-start; gap: 1rem; }
+            .switch { align-self: flex-end; }
+            .navbar { padding: 1rem; }
+            .logo-area h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="logo" onclick="showPage('home')">DEEP</div>
+        <div class="nav-links">
+            <button id="nav-home" class="nav-btn active" onclick="showPage('home')">
+                <i class="fas fa-home"></i> Home
+            </button>
+            <button id="nav-settings" class="nav-btn" onclick="showPage('settings')">
+                <i class="fas fa-cog"></i> Settings
+            </button>
+        </div>
+    </nav>
+
+    <!-- PAGE 1: HOME VIEW -->
+    <div id="home-view" class="page-container active-page">
+        <div class="container">
+            <div class="logo-area">
+                <h1>DEEP</h1>
+                <p>Your Gateway to the Web</p>
+            </div>
+
+            <!-- Main Search Interface -->
+            <form id="searchForm" class="search-wrapper">
+                <select id="engineSelect" class="engine-select">
+                    <option value="google">Google</option>
+                    <option value="bing">Bing</option>
+                    <option value="duckduckgo">DuckDuckGo</option>
+                    <option value="youtube">YouTube</option>
+                    <option value="reddit">Reddit</option>
+                    <option value="github">GitHub</option>
+                    <option value="wikipedia">Wikipedia</option>
+                </select>
+                <input type="text" id="searchInput" class="search-input" placeholder="Search the web..." autocomplete="off">
+                <button type="submit" class="search-btn"><i class="fas fa-search"></i></button>
+            </form>
+
+            <!-- Quick Access Icons -->
+            <div class="shortcuts">
+                <a href="#" class="shortcut-item" onclick="setEngine('google')">
+                    <div class="icon-circle"><i class="fab fa-google"></i></div>
+                    <span class="shortcut-label">Google</span>
+                </a>
+                <a href="#" class="shortcut-item" onclick="setEngine('youtube')">
+                    <div class="icon-circle"><i class="fab fa-youtube"></i></div>
+                    <span class="shortcut-label">Video</span>
+                </a>
+                <a href="#" class="shortcut-item" onclick="setEngine('github')">
+                    <div class="icon-circle"><i class="fab fa-github"></i></div>
+                    <span class="shortcut-label">Code</span>
+                </a>
+                <a href="#" class="shortcut-item" onclick="setEngine('reddit')">
+                    <div class="icon-circle"><i class="fab fa-reddit"></i></div>
+                    <span class="shortcut-label">News</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 2: SETTINGS VIEW -->
+    <div id="settings-view" class="page-container">
+        <div class="container settings-container">
+            <h2><i class="fas fa-sliders-h"></i> Preferences</h2>
+            <p class="subtitle">Customize your search experience</p>
+
+            <div class="settings-card">
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h3>Default Search Engine</h3>
+                        <p>Choose which engine loads by default.</p>
+                    </div>
+                    <select id="defaultEngineSelect" class="settings-input">
+                        <option value="google">Google</option>
+                        <option value="bing">Bing</option>
+                        <option value="duckduckgo">DuckDuckGo</option>
+                        <option value="youtube">YouTube</option>
+                    </select>
+                </div>
+
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h3>Open in New Tab</h3>
+                        <p>Keep this dashboard open when searching.</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="newTabToggle" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div class="setting-info">
+                        <h3>Dark Mode</h3>
+                        <p>Toggle the visual theme.</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="themeToggle" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+            </div>
+
+            <button class="save-btn" onclick="saveSettings()">Save Changes</button>
+            <div id="save-message" class="save-message">✓ Settings Saved!</div>
+        </div>
+    </div>
+
+    <footer>&copy; 2027 DEEP Search Interface</footer>
+
+    <script>
+        // --- CONFIGURATION ---
+        const engines = {
+            google: "https://www.google.com/search?q=",
+            bing: "https://www.bing.com/search?q=",
+            duckduckgo: "https://duckduckgo.com/?q=",
+            youtube: "https://www.youtube.com/results?search_query=",
+            reddit: "https://www.reddit.com/search/?q=",
+            github: "https://github.com/search?q=",
+            wikipedia: "https://en.wikipedia.org/w/index.php?search="
+        };
+
+        // --- DOM ELEMENTS ---
+        const homeView = document.getElementById('home-view');
+        const settingsView = document.getElementById('settings-view');
+        const navHomeBtn = document.getElementById('nav-home');
+        const navSettingsBtn = document.getElementById('nav-settings');
+        const searchForm = document.getElementById('searchForm');
+        const searchInput = document.getElementById('searchInput');
+        const engineSelect = document.getElementById('engineSelect');
+        const defaultEngineSelect = document.getElementById('defaultEngineSelect');
+        const newTabToggle = document.getElementById('newTabToggle');
+        const themeToggle = document.getElementById('themeToggle');
+        const saveMessage = document.getElementById('save-message');
+
+        // --- PAGE NAVIGATION ---
+        function showPage(pageName) {
+            if (pageName === 'home') {
+                homeView.classList.add('active-page');
+                settingsView.classList.remove('active-page');
+                navHomeBtn.classList.add('active');
+                navSettingsBtn.classList.remove('active');
+                searchInput.focus();
+            } else if (pageName === 'settings') {
+                homeView.classList.remove('active-page');
+                settingsView.classList.add('active-page');
+                navHomeBtn.classList.remove('active');
+                navSettingsBtn.classList.add('active');
+                loadSettings();
+            }
+        }
+
+        // --- SEARCH LOGIC ---
+        searchForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const query = searchInput.value.trim();
+            const selectedEngine = engineSelect.value;
+            if (query) {
+                const url = engines[selectedEngine] + encodeURIComponent(query);
+                const openNewTab = localStorage.getItem('deep_openNewTab') !== 'false';
+                if (openNewTab) { window.open(url, '_blank'); } 
+                else { window.location.href = url; }
+            }
+        });
+
+        function setEngine(engineName) {
+            engineSelect.value = engineName;
+            searchInput.focus();
+            engineSelect.style.transform = "scale(1.05)";
+            setTimeout(() => { engineSelect.style.transform = "scale(1)"; }, 200);
+        }
+
+        // --- SETTINGS LOGIC ---
+        function loadSettings() {
+            const savedEngine = localStorage.getItem('deep_defaultEngine') || 'google';
+            defaultEngineSelect.value = savedEngine;
+            engineSelect.value = savedEngine;
+            newTabToggle.checked = localStorage.getItem('deep_openNewTab') !== 'false';
+            themeToggle.checked = localStorage.getItem('deep_darkMode') !== 'false';
+            applyTheme(themeToggle.checked);
+        }
+
+        function saveSettings() {
+            localStorage.setItem('deep_defaultEngine', defaultEngineSelect.value);
+            localStorage.setItem('deep_openNewTab', newTabToggle.checked);
+            localStorage.setItem('deep_darkMode', themeToggle.checked);
+            applyTheme(themeToggle.checked);
+            saveMessage.classList.add('show');
+            setTimeout(() => { saveMessage.classList.remove('show'); }, 2000);
+        }
+
+        function applyTheme(isDark) {
+            // Theme toggle is visual placeholder - expand here for full theme switching
+            if (!isDark) {
+                document.body.style.background = '#f1f5f9';
+                document.body.style.color = '#0f172a';
+            } else {
+                document.body.style.background = '';
+                document.body.style.color = '';
+            }
+        }
+
+        // --- INITIALIZATION ---
+        window.onload = () => {
+            loadSettings();
+            searchInput.focus();
+        };
+    </script>
+</body>
+</html>
